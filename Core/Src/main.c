@@ -7,12 +7,12 @@
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 void SystemClock_Config(void);
-
+static volatile  uint8_t tx_counter = 0;
 static volatile uint8_t rx = 0;
 volatile uint8_t counter = 0;
 volatile bool flag = false;
 
-#define A1_AD     LL_GPIO_PIN_12   // PB11
+#define A1_AD     LL_GPIO_PIN_12   // PB12
 
 /**
   * @brief  The application entry point.
@@ -31,33 +31,43 @@ int main(void)
     LL_GPIO_SetPinSpeed(GPIOB, A1_AD, LL_GPIO_SPEED_FREQ_HIGH);
     LL_GPIO_ResetOutputPin(GPIOB, A1_AD);   // EN = 0 at startup
 
+    /* --------------------------------------------
+           Initialize ring-buffer variables
+        -------------------------------------------- */
+    rxHead = 0;
+    rxTail = 0;
+
+    /* --------------------------------------------
+           Initialize DSSI (your corrected driver)
+        -------------------------------------------- */
     DSSI_Init();
 
-    DSSI_SetTxMode();
-    DSSI_SendByte(0x55);
-
-    /* Start in RX mode */
+    /* --------------------------------------------
+           Main loop: Read one byte and echo it back
+        -------------------------------------------- */
+    uint8_t rx;
+    uint8_t tx_counter = 0;
     DSSI_SetRxMode();
-
     while (1)
     {
-        /* Check if received */
-        if ((LL_USART_IsActiveFlag_RXNE_RXFNE(USART3)) || (flag))
-        {
-            rx = LL_USART_ReceiveData8(USART3);
+        /* ===== 1) Try read a byte ===== */
+//        if (DSSI_GetByte(&rx))
+//        {
+//            /* Optional: Toggle LED or debug */
+//            // Debug_Print("RX = 0x%02X\n", rx);
+//
+//            /* ===== 2) Send back one byte ===== */
+//            DSSI_SetTxMode();      // switch PB10 → AF open-drain, enable Q1
+//            DSSI_SendByte(rx + 1); // just send "received byte + 1"
+//            DSSI_SetRxMode();      // return to RX listening mode
+//        }
 
-            /* Switch to TX, send echo */
-            DSSI_SetTxMode();
-            DSSI_SendByte((uint8_t)counter);
-
-            /* Small TX-to-RX settle delay */
-            for (volatile int i = 0; i < 300; i++);
-
-            /* Back to RX */
-            DSSI_SetRxMode();
-        }
-
-
+        /* ===== 3) Periodically send a test byte ===== */
+//        LL_mDelay(100);
+//
+//        DSSI_SetTxMode();
+//        DSSI_SendByte(tx_counter++);
+//        DSSI_SetRxMode();
     }
 }
 

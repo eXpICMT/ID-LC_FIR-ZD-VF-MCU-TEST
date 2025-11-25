@@ -10,8 +10,12 @@
 
 #include "dssi_cfg.h"
 
-#define DSSI_Q1_ON()     LL_GPIO_SetOutputPin(DSSI_EN_PORT, DSSI_EN_PIN)
-#define DSSI_Q1_OFF()    LL_GPIO_ResetOutputPin(DSSI_EN_PORT, DSSI_EN_PIN)
+//#define DSSI_Q1_ON()     LL_GPIO_SetOutputPin(DSSI_EN_PORT, DSSI_EN_PIN)
+//#define DSSI_Q1_OFF()    LL_GPIO_ResetOutputPin(DSSI_EN_PORT, DSSI_EN_PIN)
+
+#define DSSI_Q1_ON()    LL_GPIO_ResetOutputPin(DSSI_EN_GPIO_PORT, DSSI_EN_GPIO_PIN)  // base = LOW → transistor ON
+#define DSSI_Q1_OFF()   LL_GPIO_SetOutputPin(DSSI_EN_GPIO_PORT, DSSI_EN_GPIO_PIN)    // base = HIGH → transistor OFF
+
 /* ---------------------------
    DSSI RX Mode
    PB10 as OPEN-DRAIN GPIO

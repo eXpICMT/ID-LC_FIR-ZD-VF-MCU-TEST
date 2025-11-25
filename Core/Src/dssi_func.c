@@ -15,54 +15,45 @@
    --------------------------- */
 void DSSI_SetRxMode(void)
 {
-	DSSI_Q1_OFF();
+    /* Disable strong pull-up */
+    DSSI_Q1_OFF();
 
+    /* Disable USART before switching pin mode */
     LL_USART_Disable(USART3);
 
-    /* Set TX pin PB10 → GPIO open-drain high */
-    LL_GPIO_SetPinMode(GPIOB, DSSI_TX_PIN, LL_GPIO_MODE_OUTPUT);
+    /* PB10 -> GPIO, open-drain HIGH */
+//    LL_GPIO_SetPinMode(GPIOB, DSSI_TX_PIN, LL_GPIO_MODE_OUTPUT);
+    LL_GPIO_SetPinMode(GPIOB, DSSI_TX_PIN, LL_GPIO_MODE_INPUT);
     LL_GPIO_SetPinOutputType(GPIOB, DSSI_TX_PIN, LL_GPIO_OUTPUT_OPENDRAIN);
     LL_GPIO_SetPinPull(GPIOB, DSSI_TX_PIN, LL_GPIO_PULL_UP);
-    LL_GPIO_SetOutputPin(GPIOB, DSSI_TX_PIN);  // release line
+//    LL_GPIO_SetPinPull(GPIOB, DSSI_TX_PIN, LL_GPIO_PULL_NO);
 
+    LL_GPIO_SetOutputPin(GPIOB, DSSI_TX_PIN);
+
+    /* Re-enable USART (for RX) */
     LL_USART_Enable(USART3);
-
-//    /* 1. Disable Q1 strong pull-up */
-//    DSSI_Q1_OFF();
-//
-//    /* 2. Configure PB10 (DSSI_TX) as Hi-Z / Input */
-//    LL_GPIO_SetPinMode(GPIOB, LL_GPIO_PIN_10, LL_GPIO_MODE_INPUT);
-//
-//    /* 3. Enable USART RX */
-//    LL_USART_EnableDirectionRx(USART3);
 }
 
 /* ---------------------------
    DSSI TX Mode
-   PB10 as AF7 push-pull
+   PB10 as AF7 push-pull (?) TODO
    --------------------------- */
 void DSSI_SetTxMode(void)
 {
-	 DSSI_Q1_ON();
+    /* Enable strong pull-up */
+    DSSI_Q1_ON();
 
+    /* Disable USART before reconfiguring PB10 */
     LL_USART_Disable(USART3);
 
+    /* PB10 -> AF7 (USART TX), open-drain */
     LL_GPIO_SetPinMode(GPIOB, DSSI_TX_PIN, LL_GPIO_MODE_ALTERNATE);
-    LL_GPIO_SetPinOutputType(GPIOB, DSSI_TX_PIN, LL_GPIO_OUTPUT_PUSHPULL);
+    LL_GPIO_SetPinOutputType(GPIOB, DSSI_TX_PIN, LL_GPIO_OUTPUT_OPENDRAIN);
     LL_GPIO_SetPinSpeed(GPIOB, DSSI_TX_PIN, LL_GPIO_SPEED_FREQ_HIGH);
     LL_GPIO_SetAFPin_8_15(GPIOB, DSSI_TX_PIN, LL_GPIO_AF_7);
 
+    /* Re-enable USART */
     LL_USART_Enable(USART3);
-
-//    /* 1. Enable Q1 strong pull-up */
-//    DSSI_Q1_ON();
-//
-//    /* 2. Configure PB10 as AF (TX) */
-//    LL_GPIO_SetPinMode(GPIOB, LL_GPIO_PIN_10, LL_GPIO_MODE_ALTERNATE);
-//    LL_GPIO_SetAFPin_8_15(GPIOB, LL_GPIO_PIN_10, LL_GPIO_AF_7);
-//
-//    /* 3. Enable USART TX */
-//    LL_USART_EnableDirectionTx(USART3);
 }
 
 /* Non-blocking: returns 1 if byte available, 0 if not */

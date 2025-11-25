@@ -13,7 +13,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
+void DSSI_GPIO_Init(void);
 /**
  * @fn void DSSI_UART_Init(void)
  * @brief

@@ -24,5 +24,6 @@
 
 #include "dssi_init.h"
 #include "dssi_func.h"
+#include "dssi_vars.h"
 
 #endif /* INC_MAIN_H_ */
