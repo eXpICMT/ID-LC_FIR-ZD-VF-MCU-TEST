@@ -40,30 +40,33 @@ int main(void)
     /* --------------------------------------------
            Initialize DSSI (your corrected driver)
         -------------------------------------------- */
-    DSSI_Init();
+    DSSI_Init1();
 
     /* --------------------------------------------
            Main loop: Read one byte and echo it back
         -------------------------------------------- */
     uint8_t rx;
     uint8_t tx_counter = 0;
+    DSSI_Q1_ON();
     DSSI_SetRxMode();
+//    LL_GPIO_ResetOutputPin(DSSI_EN_GPIO_PORT, DSSI_EN_GPIO_PIN);
+//    DSSI_SetRxMode();
     while (1)
     {
         /* ===== 1) Try read a byte ===== */
-//        if (DSSI_GetByte(&rx))
-//        {
-//            /* Optional: Toggle LED or debug */
-//            // Debug_Print("RX = 0x%02X\n", rx);
-//
-//            /* ===== 2) Send back one byte ===== */
-//            DSSI_SetTxMode();      // switch PB10 → AF open-drain, enable Q1
-//            DSSI_SendByte(rx + 1); // just send "received byte + 1"
-//            DSSI_SetRxMode();      // return to RX listening mode
-//        }
+        if (DSSI_GetByte(&rx))
+        {
+            /* Optional: Toggle LED or debug */
+            // Debug_Print("RX = 0x%02X\n", rx);
+
+            /* ===== 2) Send back one byte ===== */
+            DSSI_SetTxMode();      // switch PB10 → AF open-drain, enable Q1
+            DSSI_SendByte(rx + 1); // just send "received byte + 1"
+            DSSI_SetRxMode();      // return to RX listening mode
+        }
 
         /* ===== 3) Periodically send a test byte ===== */
-//        LL_mDelay(100);
+        LL_mDelay(100);
 //
 //        DSSI_SetTxMode();
 //        DSSI_SendByte(tx_counter++);

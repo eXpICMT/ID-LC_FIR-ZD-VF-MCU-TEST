@@ -15,22 +15,15 @@
    --------------------------- */
 void DSSI_SetRxMode(void)
 {
-    /* Disable strong pull-up */
-    DSSI_Q1_OFF();
+//    DSSI_Q1_OFF();  // disable strong pull-up
 
-    /* Disable USART before switching pin mode */
-    LL_USART_Disable(USART3);
+    LL_USART_Disable(USART3);   // <--- required
 
-    /* PB10 -> GPIO, open-drain HIGH */
-//    LL_GPIO_SetPinMode(GPIOB, DSSI_TX_PIN, LL_GPIO_MODE_OUTPUT);
-    LL_GPIO_SetPinMode(GPIOB, DSSI_TX_PIN, LL_GPIO_MODE_INPUT);
-    LL_GPIO_SetPinOutputType(GPIOB, DSSI_TX_PIN, LL_GPIO_OUTPUT_OPENDRAIN);
-    LL_GPIO_SetPinPull(GPIOB, DSSI_TX_PIN, LL_GPIO_PULL_UP);
-//    LL_GPIO_SetPinPull(GPIOB, DSSI_TX_PIN, LL_GPIO_PULL_NO);
-
-    LL_GPIO_SetOutputPin(GPIOB, DSSI_TX_PIN);
-
-    /* Re-enable USART (for RX) */
+    LL_GPIO_SetPinMode(GPIOB, LL_GPIO_PIN_10, LL_GPIO_MODE_OUTPUT);
+    LL_GPIO_SetPinOutputType(GPIOB, LL_GPIO_PIN_10, LL_GPIO_OUTPUT_OPENDRAIN);
+    LL_GPIO_SetPinPull(GPIOB, LL_GPIO_PIN_10, LL_GPIO_PULL_UP);
+    LL_GPIO_SetOutputPin(GPIOB, LL_GPIO_PIN_10);  // release line
+    LL_USART_SetTransferDirection(USART3, LL_USART_DIRECTION_RX);
     LL_USART_Enable(USART3);
 }
 
@@ -41,18 +34,15 @@ void DSSI_SetRxMode(void)
 void DSSI_SetTxMode(void)
 {
     /* Enable strong pull-up */
-    DSSI_Q1_ON();
+//    DSSI_Q1_ON();
 
-    /* Disable USART before reconfiguring PB10 */
     LL_USART_Disable(USART3);
 
-    /* PB10 -> AF7 (USART TX), open-drain */
-    LL_GPIO_SetPinMode(GPIOB, DSSI_TX_PIN, LL_GPIO_MODE_ALTERNATE);
-    LL_GPIO_SetPinOutputType(GPIOB, DSSI_TX_PIN, LL_GPIO_OUTPUT_OPENDRAIN);
-    LL_GPIO_SetPinSpeed(GPIOB, DSSI_TX_PIN, LL_GPIO_SPEED_FREQ_HIGH);
-    LL_GPIO_SetAFPin_8_15(GPIOB, DSSI_TX_PIN, LL_GPIO_AF_7);
-
-    /* Re-enable USART */
+    LL_GPIO_SetPinMode(GPIOB, LL_GPIO_PIN_10, LL_GPIO_MODE_ALTERNATE);
+    LL_GPIO_SetPinOutputType(GPIOB, LL_GPIO_PIN_10, LL_GPIO_OUTPUT_PUSHPULL);
+//    LL_GPIO_SetPinSpeed(GPIOB, LL_GPIO_PIN_10, LL_GPIO_SPEED_FREQ_HIGH);
+    LL_GPIO_SetAFPin_8_15(GPIOB, LL_GPIO_PIN_10, LL_GPIO_AF_7);
+    LL_USART_SetTransferDirection(USART3, LL_USART_DIRECTION_TX);
     LL_USART_Enable(USART3);
 }
 

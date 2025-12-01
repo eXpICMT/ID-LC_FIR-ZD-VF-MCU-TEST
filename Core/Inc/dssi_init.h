@@ -20,6 +20,7 @@ void DSSI_GPIO_Init(void);
  *
  */
 void DSSI_Init(void);
+void DSSI_Init1(void);
 
 #ifdef __cplusplus
 }

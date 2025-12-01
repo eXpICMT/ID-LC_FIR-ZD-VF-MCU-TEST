@@ -39,7 +39,7 @@
 							</tool>
 							<tool id="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.2090787463" name="MCU/MPU GCC Compiler" superClass="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler">
 								<option id="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.option.debuglevel.203660976" name="Debug level" superClass="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.option.debuglevel" useByScannerDiscovery="false" value="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.option.debuglevel.value.g3" valueType="enumerated"/>
-								<option id="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.option.optimization.level.1350345699" name="Optimization level" superClass="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.option.optimization.level" useByScannerDiscovery="false" value="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.option.optimization.level.value.og" valueType="enumerated"/>
+								<option id="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.option.optimization.level.1350345699" name="Optimization level" superClass="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.option.optimization.level" useByScannerDiscovery="false" value="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.option.optimization.level.value.o0" valueType="enumerated"/>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.option.definedsymbols.13849201" name="Define symbols (-D)" superClass="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.option.definedsymbols" useByScannerDiscovery="false" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="DEBUG"/>
 									<listOptionValue builtIn="false" value="USE_FULL_ASSERT"/>
@@ -53,45 +53,7 @@
 									<listOptionValue builtIn="false" value="../Drivers/STM32G4xx_HAL_Driver/Inc"/>
 									<listOptionValue builtIn="false" value="../Drivers/CMSIS/Device/ST/STM32G4xx/Include"/>
 									<listOptionValue builtIn="false" value="../Drivers/CMSIS/Include"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/FreeModbus_Master/modbus"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/FreeModbus_Master/modbus/functions"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/FreeModbus_Master/modbus/include"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/FreeModbus_Master/modbus/rtu"/>
 									<listOptionValue builtIn="false" value="../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/Interact_OuterDAC"/>
-									<listOptionValue builtIn="false" value="../Core/Src"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/Device_Data_m"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/Periphery"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/Flash"/>
-									<listOptionValue builtIn="false" value="&quot;../Core/Modules/User Procedure&quot;"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/InternalADC"/>
-									<listOptionValue builtIn="false" value="&quot;../Core/Modules/Digital PID Controller&quot;"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/Measure"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/Protection"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/Modes"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/Interact_OuterADC"/>
-									<listOptionValue builtIn="false" value="&quot;../Core/Modules/Software Timer&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../Core/Modules/SysTick Timer&quot;"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/DCDC"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/LED"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/Adjustments"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/SMBus_ADR"/>
-									<listOptionValue builtIn="false" value="../Core/Modules/DSSI"/>
-									<listOptionValue builtIn="false" value="&quot;../.\Core\Modules\FreeModbus_Slave&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../.\Core\Modules\FreeModbus_Slave\modbus\rtu&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../.\Core\Modules\FreeModbus_Slave\modbus&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../.\Core\Modules\FreeModbus_Slave\modbus\include&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../.\Core\Modules\FreeModbus_Slave\modbus\functions&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../.\Core\Modules\FreeModbus_Master&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../.\Core\Modules\CRC&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../Core/Modules/Internal DAC&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../.\Core\Modules\FAN&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../.\Core\Modules&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/Core/Modules/PMBus_M_CRPS/inc}&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/Core/Modules/M_CRPS/inc}&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/Core/Modules/Common/inc}&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/Core/Modules/AT24Cxx/inc}&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/Core/Modules/W25Q32xx/inc}&quot;"/>
 								</option>
 								<inputType id="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.input.c.1665289694" superClass="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.compiler.input.c"/>
 							</tool>
@@ -100,7 +62,7 @@
 								<option id="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.cpp.compiler.option.optimization.level.1185977899" name="Optimization level" superClass="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.cpp.compiler.option.optimization.level" useByScannerDiscovery="false"/>
 							</tool>
 							<tool id="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.linker.2119420641" name="MCU/MPU GCC Linker" superClass="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.linker">
-								<option id="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.linker.option.script.1904906669" name="Linker Script (-T)" superClass="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.linker.option.script" value="C:\Projects\STM32Cube\KANV800_DCDC_ICB\STM32G474RETX_FLASH.ld" valueType="string"/>
+								<option id="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.linker.option.script.1904906669" name="Linker Script (-T)" superClass="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.linker.option.script" value="C:\Projects\STM32Cube\M-CRPS-DSSI\STM32G474VETX_FLASH.ld" valueType="string"/>
 								<inputType id="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.linker.input.1829187903" superClass="com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.c.linker.input">
 									<additionalInput kind="additionalinputdependency" paths="$(USER_OBJS)"/>
 									<additionalInput kind="additionalinput" paths="$(LIBS)"/>
