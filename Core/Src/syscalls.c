@@ -30,6 +30,7 @@
 #include <sys/time.h>
 #include <sys/times.h>
 
+#define WEAK __attribute__((weak))
 
 /* Variables */
 extern int __io_putchar(int ch) __attribute__((weak));
@@ -41,16 +42,29 @@ char **environ = __env;
 
 
 /* Functions */
-void initialise_monitor_handles()
+WEAK void initialise_monitor_handles()
 {
 }
 
-int _getpid(void)
+int __io_putchar(int ch)
+{
+  char c = (char)ch;
+  __asm volatile (
+      "mov r0, #0x03\n" /* SYS_WRITEC */
+      "mov r1, %0\n"
+      "bkpt 0xAB\n"
+      :
+      : "r"(&c)
+      : "r0", "r1", "memory");
+  return ch;
+}
+
+WEAK int _getpid(void)
 {
   return 1;
 }
 
-int _kill(int pid, int sig)
+WEAK int _kill(int pid, int sig)
 {
   (void)pid;
   (void)sig;
@@ -58,13 +72,13 @@ int _kill(int pid, int sig)
   return -1;
 }
 
-void _exit (int status)
+WEAK void _exit (int status)
 {
   _kill(status, -1);
   while (1) {}    /* Make sure we hang here */
 }
 
-__attribute__((weak)) int _read(int file, char *ptr, int len)
+WEAK int _read(int file, char *ptr, int len)
 {
   (void)file;
   int DataIdx;
@@ -77,7 +91,7 @@ __attribute__((weak)) int _read(int file, char *ptr, int len)
   return len;
 }
 
-__attribute__((weak)) int _write(int file, char *ptr, int len)
+WEAK int _write(int file, char *ptr, int len)
 {
   (void)file;
   int DataIdx;
@@ -89,27 +103,27 @@ __attribute__((weak)) int _write(int file, char *ptr, int len)
   return len;
 }
 
-int _close(int file)
+WEAK int _close(int file)
 {
   (void)file;
   return -1;
 }
 
 
-int _fstat(int file, struct stat *st)
+WEAK int _fstat(int file, struct stat *st)
 {
   (void)file;
   st->st_mode = S_IFCHR;
   return 0;
 }
 
-int _isatty(int file)
+WEAK int _isatty(int file)
 {
   (void)file;
   return 1;
 }
 
-int _lseek(int file, int ptr, int dir)
+WEAK int _lseek(int file, int ptr, int dir)
 {
   (void)file;
   (void)ptr;
@@ -117,7 +131,7 @@ int _lseek(int file, int ptr, int dir)
   return 0;
 }
 
-int _open(char *path, int flags, ...)
+WEAK int _open(char *path, int flags, ...)
 {
   (void)path;
   (void)flags;
@@ -125,34 +139,34 @@ int _open(char *path, int flags, ...)
   return -1;
 }
 
-int _wait(int *status)
+WEAK int _wait(int *status)
 {
   (void)status;
   errno = ECHILD;
   return -1;
 }
 
-int _unlink(char *name)
+WEAK int _unlink(char *name)
 {
   (void)name;
   errno = ENOENT;
   return -1;
 }
 
-int _times(struct tms *buf)
+WEAK int _times(struct tms *buf)
 {
   (void)buf;
   return -1;
 }
 
-int _stat(char *file, struct stat *st)
+WEAK int _stat(char *file, struct stat *st)
 {
   (void)file;
   st->st_mode = S_IFCHR;
   return 0;
 }
 
-int _link(char *old, char *new)
+WEAK int _link(char *old, char *new)
 {
   (void)old;
   (void)new;
@@ -160,13 +174,13 @@ int _link(char *old, char *new)
   return -1;
 }
 
-int _fork(void)
+WEAK int _fork(void)
 {
   errno = EAGAIN;
   return -1;
 }
 
-int _execve(char *name, char **argv, char **env)
+WEAK int _execve(char *name, char **argv, char **env)
 {
   (void)name;
   (void)argv;

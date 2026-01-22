@@ -2,7 +2,7 @@
  * main.h
  *
  *  Created on: Nov 20, 2025
- *      Author: alexi
+ *      Author: expicmt
  */
 
 #ifndef INC_MAIN_H_
@@ -22,8 +22,6 @@
 #include "stm32g4xx_ll_utils.h"
 #include "stm32g4xx_ll_bus.h"
 
-#include "dssi_init.h"
-#include "dssi_func.h"
-#include "dssi_vars.h"
+#include "../FIR-ZD-VF/fir-zd-vf.h"
 
 #endif /* INC_MAIN_H_ */
