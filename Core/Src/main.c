@@ -8,6 +8,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include <stdio.h>
+#include <string.h>
 
 static const double f_vec[] = {
     10.0, 100.0, 200.0, 400.0, 500.0, 1000.0, 2000.0, 2500.0,
@@ -25,7 +26,7 @@ static const double rad_phase_vec[] = {
 };
 
 /* Search space for model order (matching MATLAB's iterative_mZD_VF_v2.m) */
-static const uint16_t no_search[] = {0, 1, 2};                      /* FIR order: just 0 for now */
+static const uint16_t no_search[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};  /* FIR order: just 0 for now */
 static const uint16_t nr_search[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};  /* Real poles: 0:10 */
 static const uint16_t nc_search[] = {0, 2, 4, 6, 8, 10};      /* Complex poles: 0:2:10 (even only) */
 
@@ -49,6 +50,7 @@ static vf_result_t vf_result;
 volatile uint8_t counter = 0;
 static volatile uint32_t vf_ticks_last = 0;
 static volatile uint32_t vf_ticks_max = 0;
+static volatile uint64_t vf_ticks_total = 0;
 
 static void DWT_Init(void)
 {
@@ -76,7 +78,11 @@ int main(void)
     printf("Semihosting printf is enabled.\r\n");
 
     static double w_vec[VF_MAX_FREQ_POINTS] = {0.0};
-    uint32_t N = 0;
+    uint32_t N = (uint32_t)(sizeof(f_vec) / sizeof(f_vec[0]));
+    if (N > VF_MAX_FREQ_POINTS)
+    {
+        N = VF_MAX_FREQ_POINTS;
+    }
 
     // Hz to rad: w = 2*pi*f
     for (uint32_t i = 0; i < N; i++)
@@ -100,7 +106,12 @@ int main(void)
     uint16_t best_iterations = 0;
     bool found = false;
 
+    printf("\n[DBG] Before vf_init_workspace()\n");
     vf_init_workspace(&vf_workspace);
+//    memset(&vf_workspace, 0, sizeof(vf_workspace));
+    printf("[DBG] After vf_init_workspace()\n");
+
+    printf("\n=== Starting model order search ===\n");
 
     for (uint32_t idx_nc = 0; idx_nc < NC_SEARCH_LEN && !found; idx_nc++)
     {
@@ -116,6 +127,8 @@ int main(void)
             {
                 uint16_t no = no_search[idx_no];
                 if (no > MAX_ORDER) break;
+
+//                printf("\n--- Trying no=%u, nr=%u, nc=%u ---\n", no, nr, nc);
 
                 /* Reset arrays */
                 for (uint32_t i = 0; i < sizeof(residues)/sizeof(residues[0]); i++) residues[i] = 0.0;
@@ -136,14 +149,21 @@ int main(void)
                                                 &vf_result);
                 uint32_t dwt_end = DWT->CYCCNT;
                 vf_ticks_last = dwt_end - dwt_start;
+                vf_ticks_total += vf_ticks_last;
                 if (vf_ticks_last > vf_ticks_max)
                 {
                     vf_ticks_max = vf_ticks_last;
                 }
 
-                printf("vf_fir_zd_vf ticks: last=%lu max=%lu\r\n",
-                       (unsigned long)vf_ticks_last,
-                       (unsigned long)vf_ticks_max);
+//                printf("vf_fir_zd_vf ticks: last=%lu max=%lu\r\n",
+//                       (unsigned long)vf_ticks_last,
+//                       (unsigned long)vf_ticks_max);
+
+//                printf("  Status: %d, Success: %s, Iterations: %u\n",
+//                       status, vf_result.success ? "YES" : "NO", vf_result.iterations);
+//                printf("  Calc: no=%u, nr=%u, nc=%u\n",
+//                       vf_result.calc_no, vf_result.calc_nr, vf_result.calc_nc);
+//                printf("  MSE: %e, w_err: %e\n", vf_result.mse_err, vf_result.w_err);
 
                 /* Track best result (lowest mse_err), regardless of success flag */
                 /* Only update if mse_err is valid (not NaN/Inf) and better than current best */
@@ -172,28 +192,146 @@ int main(void)
                     for (uint32_t i = 0; i < best_nr; i++) best_poles_r[i] = poles_r[i];
                     for (uint32_t i = 0; i < best_nc; i++) best_poles_c[i] = poles_c[i];
 
+//                    printf("  >>> New best MSE: %e (init: no=%u, nr=%u, nc=%u)\n",
+//                           best_mse_err, best_init_no, best_init_nr, best_init_nc);
+                }
+                else if (!mse_valid)
+                {
+//                    printf("  [SKIPPED: invalid MSE]\n");
                 }
 
                 /* Check if we found a valid model (converged) */
                 if (vf_result.success)
                 {
                     found = true;
+  //                  printf("\n*** Found valid model (converged)! ***\n");
                     break;
                 }
             }
             if (vf_result.success)
             {
                 found = true;
+  //              printf("\n*** Found valid model (converged)! ***\n");
                 break;
             }
         }
         if (vf_result.success)
         {
             found = true;
+            printf("\n*** Found valid model (converged)! ***\n");
             break;
         }
     }
-    printf("Hi");
+
+    /* Report results */
+    printf("\n");
+    printf("========================================\n");
+    if (found)
+    {
+        printf("=== CONVERGED MODEL FOUND ===\n");
+    }
+    else
+    {
+        printf("=== BEST MODEL (NOT CONVERGED) ===\n");
+        printf("Note: No model met convergence threshold.\n");
+        printf("      Showing best result by MSE.\n");
+    }
+    printf("========================================\n");
+
+    printf("\nInitial order tried: no=%u, nr=%u, nc=%u\n", best_init_no, best_init_nr, best_init_nc);
+    printf("Final order:         no=%u, nr=%u, nc=%u\n", best_no, best_nr, best_nc);
+    printf("Iterations: %u\n", best_iterations);
+    printf("MSE:   %e\n", best_mse_err);
+    printf("w_err: %e\n", best_w_err);
+    printf("Total ticks: %llu\n", (unsigned long long)vf_ticks_total);
+
+    printf("\nResidues (%u total):\n", 1 + best_no + best_nr + best_nc);
+    uint32_t n_residues = 1 + best_no + best_nr + best_nc;
+    for (uint32_t i = 0; i < n_residues; i++)
+    {
+        printf("  R[%u] = %e\n", i, best_residues[i]);
+    }
+
+    if (best_nr > 0)
+    {
+        printf("\nReal poles (%u):\n", best_nr);
+        for (uint32_t i = 0; i < best_nr; i++)
+        {
+            printf("  p_r[%u] = %e\n", i, best_poles_r[i]);
+        }
+    }
+
+    if (best_nc > 0)
+    {
+        printf("\nComplex poles (%u):\n", best_nc);
+        for (uint32_t i = 0; i < best_nc; i++)
+        {
+            printf("  p_c[%u] = %e + %ei\n", i, best_poles_c[i].re, best_poles_c[i].im);
+        }
+    }
+
+    printf("\n========================================\n");
+
+    /* ================================================================
+     * MATLAB-compatible output - copy everything below this line
+     * ================================================================ */
+    printf("\n%% ========== MATLAB CODE - COPY FROM HERE ==========\n");
+    printf("%% Model order\n");
+    printf("no = %u;\n", best_no);
+    printf("nr = %u;\n", best_nr);
+    printf("nc = %u;\n", best_nc);
+
+    printf("\n%% Residues [1 + no + nr + nc elements]\n");
+    printf("residues = [\n");
+    for (uint32_t i = 0; i < n_residues; i++)
+    {
+        printf("    %.15e;  %% R[%u]", best_residues[i], i);
+        if (i == 0) printf(" - constant term");
+        else if (i <= best_no) printf(" - FIR z^-%u", i);
+        else if (i <= best_no + best_nr) printf(" - real pole %u", i - best_no);
+        else printf(" - complex pole %u", i - best_no - best_nr);
+        printf("\n");
+    }
+    printf("];\n");
+
+    if (best_nr > 0)
+    {
+        printf("\n%% Real poles [nr elements]\n");
+        printf("poles_r = [\n");
+        for (uint32_t i = 0; i < best_nr; i++)
+        {
+            printf("    %.15e;  %% p_r[%u]\n", best_poles_r[i], i);
+        }
+        printf("];\n");
+    }
+    else
+    {
+        printf("\n%% Real poles (none)\n");
+        printf("poles_r = [];\n");
+    }
+
+    if (best_nc > 0)
+    {
+        printf("\n%% Complex poles [nc elements]\n");
+        printf("poles_c = [\n");
+        for (uint32_t i = 0; i < best_nc; i++)
+        {
+            if (best_poles_c[i].im >= 0)
+                printf("    %.15e + %.15ei;  %% p_c[%u]\n",
+                       best_poles_c[i].re, best_poles_c[i].im, i);
+            else
+                printf("    %.15e - %.15ei;  %% p_c[%u]\n",
+                       best_poles_c[i].re, -best_poles_c[i].im, i);
+        }
+        printf("];\n");
+    }
+    else
+    {
+        printf("\n%% Complex poles (none)\n");
+        printf("poles_c = [];\n");
+    }
+
+    printf("%% ========== END MATLAB CODE ==========\n");
     LL_mDelay(100);
 
     while (1)

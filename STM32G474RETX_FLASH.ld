@@ -54,13 +54,8 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 MEMORY
 {
   RAM    		(xrw)   	: ORIGIN = 0x20000000,   	LENGTH = 128K
-  FLASH   		(rwx)    	: ORIGIN = 0x8000000,   	LENGTH = 230K 
-  FLASH_CFG1   	(rwx)    	: ORIGIN = 0x8039800,		LENGTH = 19K
-  BLACK_BOX1   	(rwx)    	: ORIGIN = 0x803E400,		LENGTH = 1K
-  FLASH2		(rwx)		: ORIGIN = 0x803E800,   	LENGTH = 230K 
-  FLASH_CFG2	(rwx)		: ORIGIN = 0x8078000,   	LENGTH = 19K 
-  BLACK_BOX2   	(rwx)    	: ORIGIN = 0x807CC00,		LENGTH = 1K
-  EEPROM_LIKE	(rwx)		: ORIGIN = 0x807D000,   	LENGTH = 12K 
+  FLASH   		(rwx)    	: ORIGIN = 0x8000000,   	LENGTH = 256K 
+
 }
 
 
@@ -193,46 +188,7 @@ SECTIONS
   
 
   
-  /* expicmt: Added config. files sections */
-      /* Place configuration block into FLASH_CFG1 */
-  /* expicmt: Added config. files sections */
-      /* Place configuration block into FLASH_CFG1 */
-    .config1_data ORIGIN(FLASH_CFG1) : AT(ORIGIN(FLASH_CFG1))
-    {
-        KEEP(*(.config1_header_section))
 
-        . = ORIGIN(FLASH_CFG1) + 0x200; /* offset inside FLASH_CFG1 */
-        KEEP(*(.config1_area_led_section))
-
-        . = ORIGIN(FLASH_CFG1) + 0x1200;
-        KEEP(*(.config1_area_temp_section))
-
-        . = ORIGIN(FLASH_CFG1) + 0x1240;
-        KEEP(*(.config1_area_main_out_section))
-
-        . = ORIGIN(FLASH_CFG1) + 0x1280;
-        KEEP(*(.config1_area_standby_out_section))
-
-        . = ORIGIN(FLASH_CFG1) + 0x12C0;
-        KEEP(*(.config1_area_input_section))
-
-        . = ORIGIN(FLASH_CFG1) + 0x1300;
-        KEEP(*(.config1_area_fans_section))
-
-        . = ORIGIN(FLASH_CFG1) + 0x1340;
-        KEEP(*(.config1_area_timing_section))
-
-        . = ORIGIN(FLASH_CFG1) + 0x1380;
-        KEEP(*(.config1_area_latch_fault_section))
-
-        . = ORIGIN(FLASH_CFG1) + 0x13C0;
-        KEEP(*(.config1_area_dssi_section))
-
-        . = ORIGIN(FLASH_CFG1) + 0x17C0;
-        KEEP(*(.config1_area_misc_section))
-    } > FLASH_CFG1
-
-  
 
   /* Remove information from the compiler libraries */
   /DISCARD/ :
