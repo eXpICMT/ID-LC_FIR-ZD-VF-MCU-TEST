@@ -6,25 +6,26 @@ FIR-ZD-VF is an FIR-corrected $\mathcal{Z}$-domain data-driven TF vector fitting
 technique. The algorithm is intended for embedded adaptive control systems,
 in particular DC/DC converters.
 
-An example input dataset from `test_input_data.csv` is shown below.
+An example input dataset from `W_u_d.csv` is shown below.
 
-## Example input data (`test_input_data.csv`)
+## Example input data (`W_u_d.csv`)
 
 | Frequency, [Hz] | Magnitude, [linear] | Phase, [rad] |
 | --- | --- | --- |
-| 10.0 | 0.888263 | -0.05920 |
-| 100.0 | 0.833679 | -0.71474 |
-| 200.0 | 0.556992 | -1.20580 |
-| 400.0 | 0.315173 | -1.66458 |
-| 500.0 | 0.259955 | -1.84463 |
-| 1000.0 | 0.110777 | -2.64912 |
-| 2000.0 | 0.0287573 | -3.39788 |
-| 2500.0 | 0.0213771 | -3.59867 |
-| 5000.0 | 0.00540942 | -4.28830 |
-| 10000.0 | 0.00238617 | -5.14066 |
-| 12500.0 | 0.00192683 | -5.48857 |
-| 25000.0 | 0.00069725 | -6.91158 |
-| 50000.0 | 0.00046608 | -9.29464 |
+| 10.0 | 0.0688698760798432 | -0.00324580015378159 |
+| 100.0 | 0.0771097086253839 | -0.035037969772307 |
+| 200.0 | 0.12251670376853 | -0.100581751436054 |
+| 300.0 | 1.0 | -1.41449280073266 |
+| 400.0 | 0.0956690742762252 | -3.05698511063256 |
+| 500.0 | 0.0397065888299639 | -3.1265391779103 |
+| 1000.0 | 0.00730746457243785 | -3.21463528657582 |
+| 2000.0 | 0.00182242346047775 | -3.30868491975216 |
+| 2500.0 | 0.00125200054022792 | -3.34084827128299 |
+| 5000.0 | 0.000450375299363853 | -3.42200325000096 |
+| 10000.0 | 0.000251455014579323 | -3.39599483403362 |
+| 12500.0 | 0.000224718038288968 | -3.36638776623778 |
+| 25000.0 | 0.000190526303509198 | -3.2750746030281 |
+| 50000.0 | 0.000181421879310104 | -3.21087826340104 |
 
 The resulting TF from the algorithm has the following form:
 
@@ -79,5 +80,5 @@ This algorithm is part of the work described in the paper:
 
  * Manuscript ID      TPEL-RegAP-2025-12-4260
  * Submitted On       11 December 2025
- * IEEE Transactions on Power Electronics
+ * IEEE Transactions on Power Delivery
  * Regular Paper
