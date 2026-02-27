@@ -78,7 +78,7 @@ This algorithm is part of the work described in the paper:
 
 ## A Discrete Data-Driven Transfer Function Identification Vector Fitting Technique with FIR Correction for DC-DC Converters
 
- * Manuscript ID      TPEL-RegAP-2025-12-4260
- * Submitted On       11 December 2025
+ * Manuscript ID      
+ * Submitted On       
  * IEEE Transactions on Power Delivery
  * Regular Paper
