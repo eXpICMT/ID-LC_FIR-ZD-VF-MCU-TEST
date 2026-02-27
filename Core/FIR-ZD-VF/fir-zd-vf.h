@@ -20,9 +20,9 @@
  * A Discrete Data-Driven Transfer Function Identification Vector
  * Fitting Technique with FIR Correction for DC-DC Converters
  *
- * Manuscript ID      TPEL-RegAP-2025-12-4260
- * Submitted On       11 December 2025
- * IEEE Transactions on Power Electronics
+ * Manuscript ID
+ * Submitted On
+ * IEEE Transactions on Power Delivery
  * Regular Paper
  */
 
@@ -265,8 +265,11 @@ void vf_init_config(vf_config_t *cfg, double Ts, uint16_t no, uint16_t nr, uint1
  * @param phase     Phase vector [N x 1] (radians)
  * @param N         Number of frequency points
  * @param cfg       Configuration parameters
- * @param residues  Output residue array [1 + no + nr + nc] (preallocated)
- *                  Format: [c_H0, c_Ho[1..no], c_Hr[1..nr], c_Hc[1..nc]]
+ * @param residues  Output residue array [1 + no + nr + 2*nc] (preallocated)
+ *                  Format: [c_H0, c_Ho[1..no], c_Hr[1..nr],
+ *                           re(r1), im(r1), ..., re(rP), im(rP),
+ *                           re(r1), -im(r1), ..., re(rP), -im(rP)]
+ *                  where P = nc/2 conjugate pairs, matching poles_c order
  * @param poles_r   Output real pole array [nr] (preallocated)
  * @param poles_c   Output complex pole array [nc] in conjugate order:
  *                  [p1, p2, ..., conj(p1), conj(p2), ...]

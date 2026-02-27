@@ -11,18 +11,24 @@
 #include <string.h>
 
 static const double f_vec[] = {
-    10.0, 100.0, 200.0, 400.0, 500.0, 1000.0, 2000.0, 2500.0,
+    10.0, 100.0, 200.0, 300.0, 400.0, 500.0, 1000.0, 2000.0, 2500.0,
     5000.0, 10000.0, 12500.0, 25000.0, 50000.0
 };
 
 static const double abs_mag_vec[] = {
-    0.888263, 0.833679, 0.556992, 0.315173, 0.259955, 0.110777, 0.0287573,
-    0.0213771, 0.00540942, 0.00238617, 0.00192683, 0.00069725, 0.00046608
+    0.0688698760798432, 0.0771097086253839, 0.12251670376853,
+    1.0, 0.0956690742762252, 0.0397065888299639,
+    0.00730746457243785, 0.00182242346047775, 0.00125200054022792,
+    0.000450375299363853, 0.000251455014579323, 0.000224718038288968,
+    0.000190526303509198, 0.000181421879310104
 };
 
 static const double rad_phase_vec[] = {
-    -0.05920, -0.71474, -1.20580, -1.66458, -1.84463, -2.64912, -3.39788,
-    -3.59867, -4.28830, -5.14066, -5.48857, -6.91158, -9.29464
+    -0.00324580015378159, -0.035037969772307, -0.100581751436054,
+    -1.41449280073266, -3.05698511063256, -3.1265391779103,
+    -3.21463528657582, -3.30868491975216, -3.34084827128299,
+    -3.42200325000096, -3.39599483403362, -3.36638776623778,
+    -3.2750746030281, -3.21087826340104
 };
 
 /* Search space for model order (matching MATLAB's iterative_mZD_VF_v2.m) */
@@ -90,13 +96,14 @@ int main(void)
     	w_vec[i] = 2.0 * M_PI * f_vec[i];
     }
 
-    /* Arrays sized for maximum possible values */
-    static double residues[1 + VF_MAX_FIR_ORDER + VF_MAX_POLES] = {0.0};
+    /* Arrays sized for maximum possible values.
+     * Complex residues stored as (re, im) pairs: 2 doubles per complex pole. */
+    static double residues[1 + VF_MAX_FIR_ORDER + VF_MAX_POLES + VF_MAX_POLES] = {0.0};
     static double poles_r[VF_MAX_POLES] = {0.0};
     static vf_complex_t poles_c[VF_MAX_POLES];
 
     /* Best result storage */
-    static double best_residues[1 + VF_MAX_FIR_ORDER + VF_MAX_POLES] = {0.0};
+    static double best_residues[1 + VF_MAX_FIR_ORDER + VF_MAX_POLES + VF_MAX_POLES] = {0.0};
     static double best_poles_r[VF_MAX_POLES] = {0.0};
     static vf_complex_t best_poles_c[VF_MAX_POLES];
     uint16_t best_no = 0, best_nr = 0, best_nc = 0;
@@ -187,7 +194,7 @@ int main(void)
                     best_init_nc = nc;
 
                     /* Save best results */
-                    uint32_t n_residues = 1 + best_no + best_nr + best_nc;
+                    uint32_t n_residues = 1 + best_no + best_nr + 2 * best_nc;
                     for (uint32_t i = 0; i < n_residues; i++) best_residues[i] = residues[i];
                     for (uint32_t i = 0; i < best_nr; i++) best_poles_r[i] = poles_r[i];
                     for (uint32_t i = 0; i < best_nc; i++) best_poles_c[i] = poles_c[i];
@@ -245,11 +252,22 @@ int main(void)
     printf("w_err: %e\n", best_w_err);
     printf("Total ticks: %llu\n", (unsigned long long)vf_ticks_total);
 
-    printf("\nResidues (%u total):\n", 1 + best_no + best_nr + best_nc);
-    uint32_t n_residues = 1 + best_no + best_nr + best_nc;
-    for (uint32_t i = 0; i < n_residues; i++)
+    /* C internal layout: 1 + no + nr + 2*nc doubles
+     * (complex residues stored as re,im pairs) */
+    uint32_t n_real_entries = 1 + best_no + best_nr;
+    uint32_t n_c_residues   = 2 * (uint32_t)best_nc;
+    uint32_t n_residues     = n_real_entries + n_c_residues;
+
+    printf("\nResidues (%u C-doubles = 1+no+nr+2*nc):\n", (unsigned)n_residues);
+    for (uint32_t i = 0; i < n_real_entries; i++)
     {
         printf("  R[%u] = %e\n", i, best_residues[i]);
+    }
+    for (uint32_t i = 0; i < best_nc; i++)
+    {
+        uint32_t base = n_real_entries + 2 * i;
+        printf("  R_c[%u] = %e + %ei\n", i,
+               best_residues[base], best_residues[base + 1]);
     }
 
     if (best_nr > 0)
@@ -281,16 +299,30 @@ int main(void)
     printf("nr = %u;\n", best_nr);
     printf("nc = %u;\n", best_nc);
 
+    /* MATLAB residues: [1 + no + nr + nc] entries.
+     * Scalar/FIR/real-pole entries are real.
+     * Complex-pole entries are printed as complex numbers. */
     printf("\n%% Residues [1 + no + nr + nc elements]\n");
     printf("residues = [\n");
-    for (uint32_t i = 0; i < n_residues; i++)
+    for (uint32_t i = 0; i < n_real_entries; i++)
     {
         printf("    %.15e;  %% R[%u]", best_residues[i], i);
         if (i == 0) printf(" - constant term");
         else if (i <= best_no) printf(" - FIR z^-%u", i);
-        else if (i <= best_no + best_nr) printf(" - real pole %u", i - best_no);
-        else printf(" - complex pole %u", i - best_no - best_nr);
+        else printf(" - real pole %u", i - best_no);
         printf("\n");
+    }
+    for (uint32_t i = 0; i < best_nc; i++)
+    {
+        uint32_t base = n_real_entries + 2 * i;
+        double re = best_residues[base];
+        double im = best_residues[base + 1];
+        if (im >= 0)
+            printf("    (%.15e + %.15e*1i);  %% R[%u] - complex pole %u\n",
+                   re, im, n_real_entries + i, i + 1);
+        else
+            printf("    (%.15e - %.15e*1i);  %% R[%u] - complex pole %u\n",
+                   re, -im, n_real_entries + i, i + 1);
     }
     printf("];\n");
 
@@ -317,10 +349,10 @@ int main(void)
         for (uint32_t i = 0; i < best_nc; i++)
         {
             if (best_poles_c[i].im >= 0)
-                printf("    %.15e + %.15ei;  %% p_c[%u]\n",
+                printf("    %.15e + %.15e*1i;  %% p_c[%u]\n",
                        best_poles_c[i].re, best_poles_c[i].im, i);
             else
-                printf("    %.15e - %.15ei;  %% p_c[%u]\n",
+                printf("    %.15e - %.15e*1i;  %% p_c[%u]\n",
                        best_poles_c[i].re, -best_poles_c[i].im, i);
         }
         printf("];\n");
