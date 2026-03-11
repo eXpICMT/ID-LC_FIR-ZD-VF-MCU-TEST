@@ -55,9 +55,9 @@ typedef enum {
  * User Constants
  *============================================================================*/
 
-#define CONVERGENCE_THRESHOLD_WEIGHT_FUNCTION   (1e-8)
-#define CONVERGENCE_THRESHOLD_MSE_FUNCTION      (1e-3)
-#define MAXIMUM_ITERATION_NUMBER                (100)
+#define CONVERGENCE_THRESHOLD_WEIGHT_FUNCTION   (1e-12)
+#define CONVERGENCE_THRESHOLD_MSE_FUNCTION      (1e-5)
+#define MAXIMUM_ITERATION_NUMBER                (50)
 #define ENFORCE_POLES_STABILITY                 (true)
 
 /*============================================================================
@@ -69,9 +69,9 @@ typedef enum {
 #endif
 
 /* Maximum dimensions - adjust based on your application */
-#define VF_MAX_FREQ_POINTS   40     /* Maximum number of frequency points */
-#define VF_MAX_POLES         10     /* Maximum total poles (nr + nc) */
-#define VF_MAX_FIR_ORDER     5     /* Maximum FIR order (no) */
+#define VF_MAX_FREQ_POINTS   15     /* Maximum number of frequency points */
+#define VF_MAX_POLES         5     /* Maximum total poles (nr + nc) */
+#define VF_MAX_FIR_ORDER     2     /* Maximum FIR order (no) */
 #define VF_MAX_MATRIX_DIM    (2 * VF_MAX_FREQ_POINTS)  /* For stacked real/imag */
 
 /*============================================================================

@@ -1502,6 +1502,11 @@ vf_status vf_fir_zd_vf(
         nc = new_nc;
         n_total = nr + nc;
         
+        /* Recalculate matrix dimensions and pointer offsets for new pole counts */
+        n_cols_phi0 = 1 + no + n_total;
+        n_cols_A = n_cols_phi0 + n_total;
+        coefs_wc = &ws->coefs_data[nr];
+        
         for (i = 0; i < nr; i++) {
             poles_r[i] = new_poles_r[i];
         }

@@ -10,31 +10,64 @@
 #include <stdio.h>
 #include <string.h>
 
+//static const double f_vec[] = {
+//    10.0, 100.0, 200.0, 300.0, 400.0, 500.0, 1000.0, 2000.0, 2500.0,
+//    5000.0, 10000.0, 12500.0, 25000.0, 50000.0
+//};
+//
+//static const double abs_mag_vec[] = {
+//    0.0688698760798432, 0.0771097086253839, 0.12251670376853,
+//    1.0, 0.0956690742762252, 0.0397065888299639,
+//    0.00730746457243785, 0.00182242346047775, 0.00125200054022792,
+//    0.000450375299363853, 0.000251455014579323, 0.000224718038288968,
+//    0.000190526303509198, 0.000181421879310104
+//};
+//
+//static const double rad_phase_vec[] = {
+//    -0.00324580015378159, -0.035037969772307, -0.100581751436054,
+//    -1.41449280073266, -3.05698511063256, -3.1265391779103,
+//    -3.21463528657582, -3.30868491975216, -3.34084827128299,
+//    -3.42200325000096, -3.39599483403362, -3.36638776623778,
+//    -3.2750746030281, -3.21087826340104
+//};
+
+//static const double f_vec[] = {
+//    10.0, 99.7061, 201.3200, 301.7088, 397.9280, 502.9516,
+//    994.1314, 2007.2840, 2483.6082, 5014.7363,
+//    9912.1007, 12528.1625, 24763.0981, 50000.0
+//};
+
 static const double f_vec[] = {
-    10.0, 100.0, 200.0, 300.0, 400.0, 500.0, 1000.0, 2000.0, 2500.0,
-    5000.0, 10000.0, 12500.0, 25000.0, 50000.0
+    10.0, 100.0, 200.0, 300.0, 400.0, 500.0,
+    1000.0, 2000.0, 2500.0, 5000.0,
+    10000.0, 12500.0, 25000.0, 50000.0
 };
 
 static const double abs_mag_vec[] = {
-    0.0688698760798432, 0.0771097086253839, 0.12251670376853,
-    1.0, 0.0956690742762252, 0.0397065888299639,
-    0.00730746457243785, 0.00182242346047775, 0.00125200054022792,
-    0.000450375299363853, 0.000251455014579323, 0.000224718038288968,
-    0.000190526303509198, 0.000181421879310104
+    1.066871329483820e2, 1.001393371639159e2, 6.651818586634740e1,
+    4.798495494971257e1,
+    3.799113157852930e1, 3.103022267353210e1, 1.342518764857510e1,
+    3.432735865040800, 2.592982660690200, 6.452075058702000e-1,
+    2.835387792734000e-1, 2.291640178040000e-1, 8.421657104330000e-2,
+    5.593337975740000e-2
 };
 
 static const double rad_phase_vec[] = {
-    -0.00324580015378159, -0.035037969772307, -0.100581751436054,
-    -1.41449280073266, -3.05698511063256, -3.1265391779103,
-    -3.21463528657582, -3.30868491975216, -3.34084827128299,
-    -3.42200325000096, -3.39599483403362, -3.36638776623778,
-    -3.2750746030281, -3.21087826340104
+    -0.059177459973438, -0.712792913141677, -1.209813827903902,
+    -1.471164812871511, -1.661117592172082, -1.849021453281464,
+    -2.641262947655842, -3.400275900904903, -3.591560943262838,
+    -4.292076808177685, -5.148734170237840, -5.494622277433169,
+    -6.832427711037003, -9.294732728132166
 };
 
 /* Search space for model order (matching MATLAB's iterative_mZD_VF_v2.m) */
-static const uint16_t no_search[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};  /* FIR order: just 0 for now */
-static const uint16_t nr_search[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};  /* Real poles: 0:10 */
-static const uint16_t nc_search[] = {0, 2, 4, 6, 8, 10};      /* Complex poles: 0:2:10 (even only) */
+//static const uint16_t no_search[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};  /* FIR order: just 0 for now */
+//static const uint16_t nr_search[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};  /* Real poles: 0:10 */
+//static const uint16_t nc_search[] = {0, 2, 4, 6, 8, 10};      /* Complex poles: 0:2:10 (even only) */
+
+static const uint16_t no_search[] = {0, 1, 2};
+static const uint16_t nr_search[] = {0, 1, 2, 3, 4};
+static const uint16_t nc_search[] = {0, 2, 4};
 
 #define NO_SEARCH_LEN   (sizeof(no_search) / sizeof(no_search[0]))
 #define NR_SEARCH_LEN   (sizeof(nr_search) / sizeof(nr_search[0]))
@@ -81,19 +114,34 @@ int main(void)
     initialise_monitor_handles();
     DWT_Init();
 
-    printf("Semihosting printf is enabled.\r\n");
+//    printf("Semihosting printf is enabled.\r\n");
 
     static double w_vec[VF_MAX_FREQ_POINTS] = {0.0};
-    uint32_t N = (uint32_t)(sizeof(f_vec) / sizeof(f_vec[0]));
-    if (N > VF_MAX_FREQ_POINTS)
-    {
-        N = VF_MAX_FREQ_POINTS;
-    }
+    static double abs_mag_norm[VF_MAX_FREQ_POINTS] = {0.0};
+    uint32_t Nf = (uint32_t)(sizeof(f_vec) / sizeof(f_vec[0]));
+    uint32_t Nm = (uint32_t)(sizeof(abs_mag_vec) / sizeof(abs_mag_vec[0]));
+    uint32_t Np = (uint32_t)(sizeof(rad_phase_vec) / sizeof(rad_phase_vec[0]));
+    uint32_t N = Nf;
+    if (Nm < N) N = Nm;
+    if (Np < N) N = Np;
+    if (N > VF_MAX_FREQ_POINTS) N = VF_MAX_FREQ_POINTS;
 
     // Hz to rad: w = 2*pi*f
     for (uint32_t i = 0; i < N; i++)
     {
     	w_vec[i] = 2.0 * M_PI * f_vec[i];
+    }
+
+    /* MATLAB equivalent: tempDB1 = tempDB / (max(tempDB)^2) */
+    double max_abs_mag = 0.0;
+    for (uint32_t i = 0; i < N; i++)
+    {
+        max_abs_mag = fmax(max_abs_mag, fabs(abs_mag_vec[i]));
+    }
+    double norm_denom = max_abs_mag * sqrt(2);
+    for (uint32_t i = 0; i < N; i++)
+    {
+        abs_mag_norm[i] = (norm_denom > 0.0) ? (abs_mag_vec[i] / norm_denom) : 0.0;
     }
 
     /* Arrays sized for maximum possible values.
@@ -113,12 +161,12 @@ int main(void)
     uint16_t best_iterations = 0;
     bool found = false;
 
-    printf("\n[DBG] Before vf_init_workspace()\n");
+//    printf("\n[DBG] Before vf_init_workspace()\n");
     vf_init_workspace(&vf_workspace);
 //    memset(&vf_workspace, 0, sizeof(vf_workspace));
-    printf("[DBG] After vf_init_workspace()\n");
+//    printf("[DBG] After vf_init_workspace()\n");
 
-    printf("\n=== Starting model order search ===\n");
+//    printf("\n=== Starting model order search ===\n");
 
     for (uint32_t idx_nc = 0; idx_nc < NC_SEARCH_LEN && !found; idx_nc++)
     {
@@ -145,7 +193,7 @@ int main(void)
                 vf_init_config(&vf_config, Ts, no, nr, nc);
                 uint32_t dwt_start = DWT->CYCCNT;
                 vf_status status = vf_fir_zd_vf(w_vec,
-                                                abs_mag_vec,
+                                                abs_mag_norm,
                                                 rad_phase_vec,
                                                 (uint16_t)N,
                                                 &vf_config,
@@ -161,6 +209,17 @@ int main(void)
                 {
                     vf_ticks_max = vf_ticks_last;
                 }
+                double vf_call_ms = (1000.0 * (double)vf_ticks_last) / (double)SystemCoreClock;
+
+                printf("vf_fir_zd_vf(no=%u,nr=%u,nc=%u): iterations=%u, ticks=%lu, time_ms=%.3f, MSE=%e, w_err=%e, status=%d, success=%s\r\n",
+                       no, nr, nc,
+                       vf_result.iterations,
+                       (unsigned long)vf_ticks_last,
+                       vf_call_ms,
+                       vf_result.mse_err,
+                       vf_result.w_err,
+                       (int)status,
+                       vf_result.success ? "YES" : "NO");
 
 //                printf("vf_fir_zd_vf ticks: last=%lu max=%lu\r\n",
 //                       (unsigned long)vf_ticks_last,
@@ -250,6 +309,7 @@ int main(void)
     printf("Iterations: %u\n", best_iterations);
     printf("MSE:   %e\n", best_mse_err);
     printf("w_err: %e\n", best_w_err);
+    printf("Overall gain (max_abs_mag): %e\n", max_abs_mag);
     printf("Total ticks: %llu\n", (unsigned long long)vf_ticks_total);
 
     /* C internal layout: 1 + no + nr + 2*nc doubles
