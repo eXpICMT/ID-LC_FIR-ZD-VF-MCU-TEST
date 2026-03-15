@@ -10,7 +10,7 @@ An example input dataset from `W_u_d.csv` is shown below.
 
 ## Example input data (`W_u_d.csv`)
 
-| Frequency, [Hz] | Magnitude, [linear] | Phase, [rad] |
+| Frequency, [Hz] | Magnitude, [abs] | Phase, [rad] |
 | --- | --- | --- |
 | 10.0 | 0.0688698760798432 | -0.00324580015378159 |
 | 100.0 | 0.0771097086253839 | -0.035037969772307 |
@@ -30,17 +30,12 @@ An example input dataset from `W_u_d.csv` is shown below.
 The resulting TF from the algorithm has the following form:
 
 $$
-\begin{aligned}
-H_{est.}(z=e^{j \omega T_s}) &= r_{0}
-+ \sum_{n=1}^{N_{o}} r_{n}\, z^{-n}
-+ \sum_{n=N_{o}+1}^{N_{o}+N_{r}}
-    \frac{r_{n}}{1 - p_{\,n-N_{o}}\, z^{-1}} \\
-&\quad + \sum_{n=N_{o}+N_{r}+1}^{N_{o}+N_{r}+N_{c}}
-\left[
-    \frac{r_{n}}{1 - p_{\,n-N_{o}}\, z^{-1}}
-    + \frac{r_{n}^{*}}{1 - p_{\,n-N_{o}}^{*}\, z^{-1}}
-\right],
-\end{aligned}
+H_{est}(z)=r_0+\sum_{n=1}^{N_o}r_n z^{-n}
++\sum_{n=N_o+1}^{N_o+N_r}\frac{r_n}{1-p_{n-N_o}z^{-1}}
++\sum_{n=N_o+N_r+1}^{N_o+N_r+N_c/2}\left(
+\frac{r_n}{1-p_{n-N_o}z^{-1}}+
+\frac{r_n^*}{1-p_{n-N_o}^*z^{-1}}
+\right)
 $$
 
 where $T_s$ is the sampling period [s], $\sum_{n=1}^{N_{o}} r_{n} \, z^{-n}$
@@ -53,9 +48,7 @@ This project can be launched on NUCLEO-G474RE board, which runs the FIR-ZD-VF al
 iteratively with $N_o = 0 \dots 2$ and $N_r, N_c = 0 \dots 10$. In
 `fir-zd-vf.h`, the allowable MSE threshold for matching the measured TF is
 defined. If no model meets the MSE threshold, the console prints the most
-accurate model found by parameter search. The computed TF parameters are
-stored in `vf_params_temp.m`, which is used by `compare_vf_result.m` to plot
-Nyquist and Bode comparisons.
+accurate model found by parameter search. 
 
 Users can adjust algorithm settings by modifying these macros in `fir-zd-vf.h`:
 
@@ -63,9 +56,7 @@ Users can adjust algorithm settings by modifying these macros in `fir-zd-vf.h`:
 
 The weight function is:
 
-$$
-W(z) = 1 + \sum_{n=1}^{N_{r}} \frac{\sigma_{n}}{1 - p_{n} z^{-1}} + \sum_{n=N_{r}+1}^{N_{r}+N_{c}} \left[    \frac{\sigma_{n}}{1 - p_{n} z^{-1}}    + \frac{\sigma_{n}^{*}}{1 - p_{n}^{*} z^{-1}} \right]
-$$
+$$W(z)=1+\sum_{n=1}^{N_r}\frac{\sigma_n}{1-p_n z^{-1}}+\sum_{k=1}^{M}\left(\frac{\sigma_{N_r+k}}{1-p_{N_r+k} z^{-1}}+\frac{\sigma_{N_r+k}^{\ast}}{1-p_{N_r+k}^{\ast} z^{-1}}\right),\ M=\frac{N_c}{2}.$$
 
 where $\sigma_n$ are real and complex conjugate residues. A detailed
 description of $W(z)$ is provided in the paper (TPEL-RegAP-2025-12-4260).
